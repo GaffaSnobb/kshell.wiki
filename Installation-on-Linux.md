@@ -1,6 +1,6 @@
 KSHELL probably works fine on any Linux distro as long as you install the correct versions of Fortran and Python. Following is a recipe for installing and compiling on Ubuntu 20.04.2 LTS.
 
-#### Fortran compiler
+# Fortran compiler
 We start by installing a compatible version of `gfortran`. To get a version newer than 9, we must first add the Ubuntu Toolchain repository:
 ```
 sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
@@ -23,7 +23,7 @@ apt search openblas
 ```
 and try a few different versions to see which one works. You check that the version is correct by compiling `KSHELL` and seeing whether the compile completes or not. Compilation instructions are following.
 
-#### Python
+# Python
 For installing the correct version of Python, it is highly recommended to install an environment management system like `miniconda` as to not mess up any other Python dependencies your system has, and to easily download the exact version needed. Start by downloading the latest release of `miniconda` ([alternative downloads here](https://docs.conda.io/en/latest/miniconda.html)):
 ```
 wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
@@ -53,7 +53,7 @@ Note that any additional Python packages may be installed normally with `pip`. Y
 
 As an alternative to using the forementioned conda approach, you can download `Python 3.10` with your distro's appropriate packet manager. Use `apt search python` to find the correct name of Python version 3.10 or newer.
 
-#### Compile KSHELL
+# Compile KSHELL
 We are now ready to actually install `KSHELL`. Navigate to the directory where you want to install `KSHELL` and clone this repository:
 ```
 git clone https://github.com/GaffaSnobb/kshell.git
