@@ -8,7 +8,7 @@
 Install the newest Fortran compiler with (per 2021-09-29 version 11.2.0 will be installed):
 ```bash
 brew install gfortran
-```bash
+```
 and check that the version is equal to or greater than 10.2.0 by (version x.y.z with x > 10 should also be fine):
 ```bash
 gfortran --version
