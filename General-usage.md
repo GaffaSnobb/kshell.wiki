@@ -72,7 +72,7 @@ The transition probabilities are calculated by default, but they can be omitted.
 compute transition probabilities (E2/M1/E1) for
     Ne20_usda ? Y/N (default: Y) : y
 ```
-Now you may repeat the process and add parameters for another nuclide (per 2022-08-29 only one nuclide is supported at a time so the program will crash if you try to add an additional nuclide). Press enter to skip this step. For the last step you are asked if you want to split the commands into separate shell scripts. This is handy for running very large calculations on supercomputers, but not for running smaller calculations on single PCs. We'll choose `n`: 
+Now you may repeat the process and add parameters for another nuclide if you want to calculate Gamow-Teller transitions between the nuclides. Press enter to skip this step. For the last step you are asked if you want to split the commands into separate shell scripts. This is handy for running very large calculations on supercomputers, but not for running smaller calculations on single PCs. Note that splitting the shell scrips when choosing more than one nuclide gives undefined behavior and has not been tested. We'll choose `n` in this demo since the calculation is small: 
 ```
 Split shell files? y/n (default: n): n
 Setup complete. Exiting...
