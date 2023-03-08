@@ -29,13 +29,13 @@ import kshell_utilities as ksutil
 
 def main():
     sc44 = ksutil.loadtxt(
-        path = "summary_Sc44_GCLSTsdpfsdgix5pn_000.txt"
+        path = "."
     )
 
 if __name__ == "__main__":
     main()
 ```
-This summary file is quite large and will take 10-30 seconds to load. Your terminal should look like this when the process is done:
+`"."` means that the Python script `sc44.py` and the summary file is located in the same directory. Should this not be the case, please specify `path` to be the directory where the summary file is located. This summary file is quite large and will take 10-30 seconds to load. Your terminal should look like this when the process is done:
 
 ```bash
 > python sc44.py
