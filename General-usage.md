@@ -12,7 +12,7 @@ This will start the preparations for your $^{20}\text{Ne}$ calculation where you
 ```
 MPI parallel? Y/N/preset, n nodes (default: N,  TAB to complete) : n
 ```
-You are now asked to choose the model space you wish to use. $^{20}\text{Ne}$ has 10 protons and 10 neutrons which makes the doubly magic 8p 8n core suitable for the inert core. 0d5/2, 1s1/2 and 0d3/2 will then be the model space where the valence nucleons can move about. This is the `SD` model space. Take a look at [this figure](https://periodic-table.org/wp-content/uploads/2019/05/Shell-model-of-nucleus.png) and see if you agree (note the different notation conventions, nlj and (n+1)lj (N = 2n + l)). We choose `usda.snt` for this example since it is an interaction with a $^{16}\text{O}$ core and the `SD` major shells as model space.
+You are now asked to choose the interaction you wish to use. $^{20}\text{Ne}$ has 10 protons and 10 neutrons which makes the doubly magic 8p 8n core suitable for the inert core. 0d5/2, 1s1/2 and 0d3/2 will then be the model space where the valence nucleons can move about. This is the `SD` model space. Take a look at [this figure](https://periodic-table.org/wp-content/uploads/2019/05/Shell-model-of-nucleus.png) and see if you agree (note the different notation conventions, nlj and (n+1)lj (N = 2n + l)). We choose `usda.snt` for this example since it is an interaction with a $^{16}\text{O}$ core and the `SD` major shells as model space.
 ```
 model space and interaction file name (.snt)
 (e.g. w or w.snt,  TAB to complete) : usda.snt
