@@ -28,9 +28,9 @@ While in the directory `~/kshell_results/sc44`, create a Python script named `sc
 import kshell_utilities as ksutil
 
 def main():
-sc44 = ksutil.loadtxt(
-    path = "summary_Sc44_GCLSTsdpfsdgix5pn_000.txt"
-)
+    sc44 = ksutil.loadtxt(
+        path = "summary_Sc44_GCLSTsdpfsdgix5pn_000.txt"
+    )
 
 if __name__ == "__main__":
     main()
@@ -74,36 +74,36 @@ EX_MIN = 5
 EX_MAX = 9.699    # S(n).
 
 def main():
-fig, ax = plt.subplots()
-N, Ex, gsf_experimental, gsf_std = np.loadtxt("Sc44_gsf.txt", skiprows=2, unpack=True)
-ax.errorbar(Ex, gsf_experimental, yerr=gsf_std, fmt=".", capsize=1, elinewidth=0.5, label="Exp", color="black")
+    fig, ax = plt.subplots()
+    N, Ex, gsf_experimental, gsf_std = np.loadtxt("Sc44_gsf.txt", skiprows=2, unpack=True)
+    ax.errorbar(Ex, gsf_experimental, yerr=gsf_std, fmt=".", capsize=1, elinewidth=0.5, label="Exp", color="black")
 
-sc44 = ksutil.loadtxt(
-    path = "summary_Sc44_GCLSTsdpfsdgix5pn_000.txt",
-)
-bins, gsf_M1 = sc44.gsf(
-    bin_width = BIN_WIDTH,
-    Ex_min = EX_MIN,
-    Ex_max = EX_MAX,
-    multipole_type = "M1",
-    plot = False
-)
-bins, gsf_E1 = sc44.gsf(
-    bin_width = BIN_WIDTH,
-    Ex_min = EX_MIN,
-    Ex_max = EX_MAX,
-    multipole_type = "E1",
-    plot = False
-)
-ax.step(bins, (gsf_M1 + gsf_E1), label=r"SM $E1 + M1$", color="grey")
-ax.step(bins, gsf_M1, label=r"SM $M1$", color="red")
-ax.step(bins, gsf_E1, label=r"SM $E1$", color="blue")
+    sc44 = ksutil.loadtxt(
+        path = "summary_Sc44_GCLSTsdpfsdgix5pn_000.txt",
+    )
+    bins, gsf_M1 = sc44.gsf(
+        bin_width = BIN_WIDTH,
+        Ex_min = EX_MIN,
+        Ex_max = EX_MAX,
+        multipole_type = "M1",
+        plot = False
+    )
+    bins, gsf_E1 = sc44.gsf(
+        bin_width = BIN_WIDTH,
+        Ex_min = EX_MIN,
+        Ex_max = EX_MAX,
+        multipole_type = "E1",
+        plot = False
+    )
+    ax.step(bins, (gsf_M1 + gsf_E1), label=r"SM $E1 + M1$", color="grey")
+    ax.step(bins, gsf_M1, label=r"SM $M1$", color="red")
+    ax.step(bins, gsf_E1, label=r"SM $E1$", color="blue")
 
-ax.set_yscale('log')
-ax.set_xlabel(r"E$_{\gamma}$ [MeV]")
-ax.set_ylabel(r"GSF [MeV$^{-3}$]")
-ax.legend()
-plt.show()
+    ax.set_yscale('log')
+    ax.set_xlabel(r"E$_{\gamma}$ [MeV]")
+    ax.set_ylabel(r"GSF [MeV$^{-3}$]")
+    ax.legend()
+    plt.show()
 ```
 The function call `ksutil.latex_plot()` makes your plots look nicer by making it "Latex style", whatever that means. Well, it actually means changing a few fonts and sizes, and you can see [the exact code here](https://github.com/GaffaSnobb/kshell-utilities/blob/ab0d7f9b261692a412d50508c6c66349f7208862/kshell_utilities/parameters.py#L11). It looks much prettier than default `matplotlib` and it fits right into your thesis. The line `ksutil.flags["debug"] = True` makes `kshell-utilities` be more verbose and can help you resolve issues. If you ever get tired of the terminal output you can set it to `False`.
 
@@ -185,12 +185,12 @@ Let's look at some other fancy stuff, shall we? When I made the following functi
 
 ```python
 sc44.angular_momentum_distribution_plot(
-bin_width = 1,
-E_min = EX_MIN,
-E_max = 15,
-filter_parity = "+",
-save_plot = False,
-# j_list = [0, 2, 4, 7]
+    bin_width = 1,
+    E_min = EX_MIN,
+    E_max = 15,
+    filter_parity = "+",
+    save_plot = False,
+    # j_list = [0, 2, 4, 7]
 )
 ```
 
@@ -206,22 +206,22 @@ fig_0, ax_0 = plt.subplots()
 fig_1, ax_1 = plt.subplots()
 
 for levels, color in zip(n_levels, colors):
-bins_gsf_E1, gsf_E1 = sc44.gsf(
-    bin_width = BIN_WIDTH,
-    Ex_min = EX_MIN,
-    Ex_max = EX_MAX,
-    multipole_type = "E1",
-    include_n_levels = levels,
-    plot = False
-)
-ax_0.step(bins_gsf_E1, gsf_E1, label=f"{levels} levels per " + r"$j^{\pi}$", color=color)
+    bins_gsf_E1, gsf_E1 = sc44.gsf(
+        bin_width = BIN_WIDTH,
+        Ex_min = EX_MIN,
+        Ex_max = EX_MAX,
+        multipole_type = "E1",
+        include_n_levels = levels,
+        plot = False
+    )
+    ax_0.step(bins_gsf_E1, gsf_E1, label=f"{levels} levels per " + r"$j^{\pi}$", color=color)
 
-bins_nld, nld = sc44.nld(
-    bin_width = BIN_WIDTH,
-    include_n_levels = levels,
-    plot = False
-)
-ax_1.step(bins_nld, nld, label=f"{levels} levels per " + r"$j^{\pi}$", color=color)
+    bins_nld, nld = sc44.nld(
+        bin_width = BIN_WIDTH,
+        include_n_levels = levels,
+        plot = False
+    )
+    ax_1.step(bins_nld, nld, label=f"{levels} levels per " + r"$j^{\pi}$", color=color)
 
 ax_0.set_yscale('log')
 ax_0.set_xlabel(r"$E_{\gamma}$ [MeV]")
@@ -243,43 +243,43 @@ j_list = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 n_j = len(j_list)
 
 bins_M1_all_j, gsf_M1_all_j = sc44.gsf(
-bin_width = BIN_WIDTH,
-Ex_min = EX_MIN,
-Ex_max = EX_MAX,
-multipole_type = "M1",
-plot = False,
+    bin_width = BIN_WIDTH,
+    Ex_min = EX_MIN,
+    Ex_max = EX_MAX,
+    multipole_type = "M1",
+    plot = False,
 )
 bins_E1_all_j, gsf_E1_all_j = sc44.gsf(
-bin_width = BIN_WIDTH,
-Ex_min = EX_MIN,
-Ex_max = EX_MAX,
-multipole_type = "E1",
-plot = False,
+    bin_width = BIN_WIDTH,
+    Ex_min = EX_MIN,
+    Ex_max = EX_MAX,
+    multipole_type = "E1",
+    plot = False,
 )
 ax[0].plot(bins_M1_all_j, gsf_M1_all_j, color="black", label=r"All $j_i$")
 ax[1].plot(bins_E1_all_j, gsf_E1_all_j, color="black", label=r"All $j_i$")
 
 for i in range(n_j):
-bins_M1_one_j, gsf_M1_one_j = sc44.gsf(
-    bin_width = BIN_WIDTH,
-    Ex_min = EX_MIN,
-    Ex_max = EX_MAX,
-    multipole_type = "M1",
-    partial_or_total = "partial",
-    filter_spins = [j_list[i]],
-    plot = False,
-)
-bins_E1_one_j, gsf_E1_one_j = sc44.gsf(
-    bin_width = BIN_WIDTH,
-    Ex_min = EX_MIN,
-    Ex_max = EX_MAX,
-    multipole_type = "E1",
-    partial_or_total = "partial",
-    filter_spins = [j_list[i]],
-    plot = False,
-)
-ax[0].plot(bins_M1_one_j, gsf_M1_one_j, color="black", alpha=0.2)
-ax[1].plot(bins_E1_one_j, gsf_E1_one_j, color="black", alpha=0.2)
+    bins_M1_one_j, gsf_M1_one_j = sc44.gsf(
+        bin_width = BIN_WIDTH,
+        Ex_min = EX_MIN,
+        Ex_max = EX_MAX,
+        multipole_type = "M1",
+        partial_or_total = "partial",
+        filter_spins = [j_list[i]],
+        plot = False,
+    )
+    bins_E1_one_j, gsf_E1_one_j = sc44.gsf(
+        bin_width = BIN_WIDTH,
+        Ex_min = EX_MIN,
+        Ex_max = EX_MAX,
+        multipole_type = "E1",
+        partial_or_total = "partial",
+        filter_spins = [j_list[i]],
+        plot = False,
+    )
+    ax[0].plot(bins_M1_one_j, gsf_M1_one_j, color="black", alpha=0.2)
+    ax[1].plot(bins_E1_one_j, gsf_E1_one_j, color="black", alpha=0.2)
 
 ax[0].set_title(r"$^{44}$Sc, $M1$")
 ax[0].set_yscale("log")
@@ -303,12 +303,12 @@ We can't mention gBA without mentioning the Porter-Thomas distribution. The foll
 
 ```python
 sc44.porter_thomas_Ei_plot(
-Ei_range_min = EX_MIN,
-Ei_range_max = EX_MAX,
-Ei_values = np.linspace(EX_MIN, EX_MAX, 3),
-Ei_bin_width = 0.2,
-BXL_bin_width = 0.1,
-multipole_type = "M1",
+    Ei_range_min = EX_MIN,
+    Ei_range_max = EX_MAX,
+    Ei_values = np.linspace(EX_MIN, EX_MAX, 3),
+    Ei_bin_width = 0.2,
+    BXL_bin_width = 0.1,
+    multipole_type = "M1",
 )
 ```
 
@@ -316,9 +316,9 @@ multipole_type = "M1",
 
 ```python
 sc44.porter_thomas_j_plot(
-Ex_max = EX_MAX,
-Ex_min = EX_MIN,
-j_lists = [[0, 1, 2], [3, 4, 5], [6, 7, 8]],
+    Ex_max = EX_MAX,
+    Ex_min = EX_MIN,
+    j_lists = [[0, 1, 2], [3, 4, 5], [6, 7, 8]],
 )
 ```
 
