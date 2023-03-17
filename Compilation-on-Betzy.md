@@ -27,4 +27,5 @@ I have done no changes to `KSHELL` or the modules I'm using, so I have no clue a
 `module load intel/2020b` and `mpiifort`:
 
 * WORKS: `KSHELL` runs successfully on the login node when compiled without the `-DMPI` flag. Does not work if compiled with `-DMPI`.
-* CRASH: Compiling with `-DMPI`, running on one compute node with either `mpiexec`, `mpirun` or `srun`.
+* CRASH: Compiling with `-DMPI` OK, but running on one compute node with either `mpiexec`, `mpirun` or `srun` crashes and gives the mentioned `MPI` error.
+* WORKS: Compiling without `-DMPI` and running on one compute node with `mpiexec`.
