@@ -29,3 +29,4 @@ I have done no changes to `KSHELL` or the modules I'm using, so I have no clue a
 * WORKS: `KSHELL` runs successfully on the login node when compiled without the `-DMPI` flag. Does not work if compiled with `-DMPI`.
 * CRASH: Compiling with `-DMPI` OK, but running on one compute node with either `mpiexec`, `mpirun` or `srun` crashes and gives the mentioned `MPI` error.
 * WORKS: Compiling without `-DMPI` and running on one compute node with `mpiexec`.
+* CRASH: Compiling with `-DMPI` and running on two compute nodes with `mpiexec`, `mpirun` and `srun`.
