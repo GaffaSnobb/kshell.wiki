@@ -1,223 +1,158 @@
-# Load and view data from KSHELL
+# Load and analyse KSHELL output
 
-After running `KSHELL`, your work directory will look similar to this:
-```
-Ne20_usda.sh
-Ne20_usda_m0p.wav
-Ne20_usda_p.ptn
-count_dim.py
-kshell.exe
-log_Ne20_usda_m0p.txt
-log_Ne20_usda_tr_m0p_m0p.txt
-save_input_ui.txt
-transit.exe
-usda.snt
-```
-All the level data are located in `log_Ne20_usda_m0p.txt` and all the transition data are located in `log_Ne20_usda_tr_m0p_m0p.txt`.
+Install kshell-utilities in Python 3.11 or newer:
 
-The log files are easily read with the `kshell-utilities` package. See the docstrings in the [kshell-utilities repository](https://github.com/GaffaSnobb/kshell-utilities) for extended documentation. Install the package with `pip`:
+```bash
+python -m pip install "git+https://git.joncloud.no/GaffaSnobb/kshell-utilities.git@develop"
 ```
-pip install kshell-utilities
+
+The current public loader is `load_kshell_output`. `loadtxt` still exists only as a deprecated compatibility alias.
+
+## Load current logs directly
+
+Current KSHELL runs write energy logfiles, transition logfiles, and—when
+requested—OBTD files. Load the run directory directly; no collection step is
+needed:
+
+```bash
+cd "$HOME/kshell_results/ne20"
+python -c 'import kshell_utilities as ksutil; print(ksutil.load_kshell_output(".").levels)'
 ```
-Create a blank Python file with your favourite editor. Lets name it `ne20.py` and lets place it in the results directory of the 20Ne calculation which is `~/kshell_results/ne20` according to this guide. However, the use of `~/` as a shortcut to your home directory is not standard in Python and is discouraged to be used, so if you wish to specify the path to your home directory, use the actual path. For macOS: `/Users/<your username>/kshell_results/ne20`. For most Linux distros: `/home/<your username>/kshell_results/ne20`. We use the `loadtxt` function to read the results from `KSHELL`:
-``` python
+
+The directory loader supports both J-projected and M-scheme energy and
+transition logs. OBTDs are lazy by default: they are read when an OBTD method
+or `obtd_dict` first needs them. Plain text and independently compressed `.zst`
+inputs are supported.
+
+`summary_*.txt` files remain loadable for old calculations and interchange.
+`collect_logs()` remains available for legacy workflows that specifically
+need a summary, but it is deprecated and is not part of the current loading
+path.
+
+## Inspect the data arrays
+
+Create `inspect_ne20.py` in the result directory:
+
+```python
 import kshell_utilities as ksutil
 
+
 def main():
-    ne20 = ksutil.loadtxt(path=".")
+    ne20 = ksutil.load_kshell_output(
+        ".",
+        load_and_save_to_file=True,
+    )
+
+    print(ne20.nucleus, ne20.interaction)
+    print(ne20.levels[:3])
+    print(ne20.transitions_BM1[:2])
+    print(ne20.public_attributes)
+
 
 if __name__ == "__main__":
     main()
 ```
-The use of a name guard (`if __name__ == "__main__":`) is required because `kshell-utilities` uses Python's `multiprocessing` module which requires this to function properly. Note that `path` is a period (`.`). This simply means that the `KSHELL` results are located in the same directory as the Python file `ne20.py`. If we do not place `ne20.py` in the same directory as the `KSHELL` results, then we need to specify either the relative path to the `KSHELL` results from `ne20.py` or the absolute path of the `KSHELL` results which is (macOS) `/Users/<your username>/kshell_results/ne20`. Back to the `loadtxt` function. `ne20` is an instance containing several useful attributes. To see the available attributes:
-``` python
-> print(ne20.help)
-['debug',
-'fname_ptn',
-'fname_summary',
-'gamma_strength_function_average_plot',
-'gsf',
-'help',
-'level_density_plot',
-'level_plot',
-'levels',
-'model_space',
-'negative_spin_counts',
-'neutron_partition',
-'nucleus',
-'parameters',
-'path',
-'proton_partition',
-'transitions_BE1',
-'transitions_BE2',
-'transitions_BM1',
-'truncation']
-```
-To see the energy, 2\*angular momentum and parity of each level:
-``` python
-> print(ne20.levels)
-[[-40.467   0.      1.   ]
-[-38.771   4.      1.   ]
-[-36.376   8.      1.   ]
-[-33.919   0.      1.   ]
-[-32.882   4.      1.   ]
-[-32.107  12.      1.   ]
-...
-[-25.978  12.      1.   ]
-[-25.904  10.      1.   ]
-[-25.834   8.      1.   ]
-[-25.829   2.      1.   ]]
-```
-Slice the array to get only selected values, if needed (`ne20.levels[:, 0]` for only the energies). To see 2\*spin_initial, parity_initial, Ex_initial, 2\*spin_final, parity_final, Ex_final, E_gamma, B(.., i->f), B(.., f<-i)] for the M1 transitions:
-``` python
-> print(ne20.transitions_BM1)
-[[4.0000e+00 1.0000e+00 1.6960e+00 ... 7.5850e+00 5.8890e+00 0.0000e+00]
-[4.0000e+00 1.0000e+00 1.6960e+00 ... 9.9770e+00 8.2810e+00 4.8200e-01]
-[4.0000e+00 1.0000e+00 7.5850e+00 ... 9.9770e+00 2.3920e+00 1.1040e+00]
-...
-[4.0000e+00 1.0000e+00 1.3971e+01 ... 1.4638e+01 6.6700e-01 6.0000e-03]
-[0.0000e+00 1.0000e+00 1.4126e+01 ... 1.4638e+01 5.1200e-01 2.0000e-02]
-[2.0000e+00 1.0000e+00 1.4336e+01 ... 1.4638e+01 3.0200e-01 0.0000e+00]]
+
+Run it:
+
+```bash
+python inspect_ne20.py
 ```
 
-# Visualise data from KSHELL 
-## Create a level density plot
+Each row of `levels` is:
 
-You can easily create a level density plot by
-``` python
-ne20.level_density_plot()
+```text
+[energy, 2*J, parity, index]
 ```
-An alternative way is:
-``` python
-ground_state_energy: float = ne20.levels[0, 0]
-ksutil.level_density(
-    levels = ne20.levels[:, 0] - ground_state_energy,
-    bin_width = 0.2,
-    plot = True
-)
+
+Some inputs also provide a fifth centre-of-mass column. Parity is `+1` or `-1`; `index` counts states within a J/parity pair.
+
+Current directly loaded transition rows contain:
+
+```text
+[2*Ji, parity_i, index_i, Ex_i,
+ 2*Jf, parity_f, index_f, Ex_f,
+ E_gamma, B(i->f), B(f<-i), reduced_matrix_element]
 ```
-Note that scaling the excitation energies by the ground state energy is required with this method. If you want greater control of `matplotlib` plotting parameters, use this method:
-``` python
+
+Historical summaries may omit the final reduced-matrix-element column. Use
+the array shape and current class documentation when reading legacy data.
+
+## Plot levels, level density, and an M1 GSF
+
+The following is a complete `analyse_ne20.py`:
+
+```python
 import matplotlib.pyplot as plt
+import kshell_utilities as ksutil
 
-ground_state_energy: float = ne20.levels[0, 0]
-bins, density = ksutil.level_density(
-    levels = ne20.levels[:, 0] - ground_state_energy,
-    bin_width = 0.2,
-    plot = False,
-)
-plt.step(bins, density)
-plt.show()
-```
-The `bin_width` is in the same energy units as your results, which for `KSHELL` is MeV. The two latter ways of generating the plot does not require that the data comes from `KSHELL`. Use any energy level data normalised to the ground state energy. The plot will look like this:
 
-<details>
-<summary>Click to see level density plot</summary>
-<p>
+def main():
+    ne20 = ksutil.load_kshell_output(
+        ".",
+        load_and_save_to_file=True,
+    )
 
-![level_density_plot](https://github.com/GaffaSnobb/kshell-utilities/blob/main/doc/level_density_plot_ne20.png)
+    fig, axes = plt.subplots(nrows=1, ncols=3, figsize=(15, 4))
 
-</p>
-</details>
+    bins_nld, density = ne20.nld(
+        bin_width=0.2,
+        E_min=0,
+        E_max=15,
+        plot=False,
+    )
+    axes[0].step(bins_nld, density, where="post")
+    axes[0].set(xlabel="Excitation energy [MeV]", ylabel="NLD [MeV$^{-1}$]")
 
-## Create a level plot / level scheme
+    ne20.level_plot(
+        include_n_levels=3,
+        j_filter=[0, 1, 2, 3, 4],
+        filter_parity="+",
+        ax=axes[1],
+        save_plot=False,
+    )
 
-To generate a level plot:
-``` python
-ne20.level_plot()
-```
-or
-``` python
-import matplotlib.pyplot as plt
+    bins_gsf, gsf, transition_counts, included_transitions = ne20.gsf(
+        bin_width=0.2,
+        Ex_min=0,
+        Ex_max=15,
+        multipolarity="M1",
+        plot=False,
+    )
+    axes[2].step(bins_gsf, gsf, where="post")
+    axes[2].set(
+        xlabel="$E_\\gamma$ [MeV]",
+        ylabel="M1 GSF [MeV$^{-3}$]",
+        yscale="log",
+    )
 
-fig, ax = plt.subplots()
-ksutil.level_plot(
-    levels = ne20.levels,
-    ax = ax
-)
-plt.show()
-```
+    print("Transitions used:", len(included_transitions))
+    print("Counts by gamma-energy bin:", transition_counts)
+    fig.tight_layout()
+    plt.show()
 
-<details>
-<summary>Click to see level plot</summary>
-<p>
 
-![level_plot](https://github.com/GaffaSnobb/kshell-utilities/blob/main/doc/level_plot_ne20.png)
-
-</p>
-</details>
-
-Both ways of generating the level plot supports selecting what total angular momenta to include in the plot, and how many levels per angular momentum. 
-``` python
-ne20.level_plot(
-    include_n_levels = 3,
-    filter_spins = [0, 3, 5]
-)
+if __name__ == "__main__":
+    main()
 ```
 
-<details>
-<summary>Click to see filtered level plot</summary>
-<p>
+Important current names and return values:
 
-![filtered_level_plot](https://github.com/GaffaSnobb/kshell-utilities/blob/main/doc/level_plot_filtered_ne20.png)
+- Use `j_filter`, not `filter_spins`.
+- Use `multipolarity`, not `multipole_type`.
+- `nld()` returns `(bins, density)` unless `return_counts=True`.
+- `gsf()` returns `(bins, gsf, transition_counts, included_transitions)`.
+- Plot display is explicit: use `show=True` in a plotting method or call `plt.show()` yourself.
 
-</p>
-</details>
+## Runtime cache
 
-## Create a gamma strength function plot
+`load_and_save_to_file` controls the NumPy cache:
 
-The gamma strengh function (averaged over total angular momenta and parities) can easily be calculated in several ways. The quickest way is
-``` python
-ne20.gsf()
-```
-which is an alias for the following function call:
-``` python
-ne20.gamma_strength_function_average_plot(
-    bin_width = 0.2,
-    Ex_max = 5,
-    Ex_min = 20,
-    multipole_type = "M1",
-    plot = True,
-    save_plot = False
-)
-```
-The default parameters are applied if no function arguments are supplied. If you want to have greater control over the plotting procedure, then this solution is better:
-``` python
-import matplotlib.pyplot as plt
+- `False`: parse the sources and do not write calculation caches.
+- `True`: use a valid cache or create one.
+- `"overwrite"`: re-read sources and replace caches.
 
-bins, gsf = ne20.gamma_strength_function_average_plot(
-    bin_width = 0.2,
-    Ex_max = 50,
-    Ex_min = 5,
-    multipole_type = "M1",
-    plot = False,
-    save_plot = False
-)
-plt.plot(bins, gsf)
-plt.show()
-```
-since you yourself have control over the `matplotlib` calls. Note that `Ex_max` is set to higher energy than what you usually get from the `KSHELL` calculations. The default upper limit is set large as to include all levels of any `KSHELL` calculation. The final way of doing it is:
-``` python
-import matplotlib.pyplot as plt
+Caches are stored under `tmp/` by default. They are regenerable; deleting them does not delete the original KSHELL logs or summary. Set `KSHELL_UTILITIES_CACHE_DIR` before Python starts to select another cache directory.
 
-bins, gsf = ksutil.gamma_strength_function_average(
-    levels = ne20.levels,
-    transitions = ne20.transitions_BM1,
-    bin_width = 0.2,
-    Ex_min = 5,
-    Ex_max = 20,
-    multipole_type = "M1"
-)
-plt.plot(bins, gsf)
-plt.show()
-```
-where the difference is that you supply the `levels` and `transitions` arrays. I'd not recommend this final solution unless you have level and transition data from some other place than `KSHELL`. The parameters `bin_width`, `Ex_max` and `Ex_min` are in the same unit as the input energy levels, which from `KSHELL` is in MeV. `bin_width` is the width of the bins when the level density is calculated. `Ex_min` and `Ex_max` are the lower and upper limits for the excitation energy of the initial state of the transitions.
-
-<details>
-<summary>Click to see gamma strength function plot</summary>
-<p>
-
-![gsf_plot](https://github.com/GaffaSnobb/kshell-utilities/blob/main/doc/gsf_ne20.png)
-
-</p>
-</details>
+To save the labelled numerical series used for NLD, GSF, and Porter-Thomas
+plots, continue with [[CSV exports|CSV-exports]].
